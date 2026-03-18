@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#cf1020" />
+    <meta
+      name="description"
+      content="디자인과 대학생을 위한 벙개 모임을 빠르게 만들고, 찾고, 참여하고, 인증과 리뷰로 등급을 올리는 앱형 웹 경험"
+    />
+    <link rel="manifest" href="./manifest.json?v=10" />
+    <link rel="stylesheet" href="./styles.css?v=10" />
+    <title>Thunder Meet</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <div class="hero-glow hero-glow-left"></div>
+      <div class="hero-glow hero-glow-right"></div>
+
+      <section class="onboarding" id="onboarding">
+        <div class="onboarding__panel">
+          <p class="eyebrow">PWA Alert Setup</p>
+          <h1>야작, 야식, 넷플릭스 같은<br />가벼운 디자인과 벙개 알림을 받아보세요.</h1>
+          <p class="onboarding__copy">
+            스킵해도 바로 둘러볼 수 있어요. 작업하다 쉬고 싶을 때나, 수업 끝나고 심심할 때 바로 들어갈 수 있는 번개를 더 빨리 잡아낼 수 있어요.
+          </p>
+
+          <div class="picker-block">
+            <div class="picker-header">
+              <h2>관심 키워드</h2>
+              <button class="text-button" id="clearKeywords">초기화</button>
+            </div>
+            <div class="chip-grid" id="keywordPicker"></div>
+          </div>
+
+          <div class="picker-block">
+            <div class="picker-header">
+              <h2>참여 가능 시간대</h2>
+              <button class="text-button" id="clearTimes">초기화</button>
+            </div>
+            <div class="time-grid" id="timePicker"></div>
+          </div>
+
+          <div class="onboarding__actions">
+            <button class="ghost-button" id="skipOnboarding">스킵</button>
+            <button class="primary-button" id="completeOnboarding">알림 설정하고 시작</button>
+          </div>
+        </div>
+      </section>
+
+      <main class="app" id="app">
+        <header class="topbar">
+          <div class="topbar__title">
+            <p class="eyebrow">THUNDER MEET</p>
+            <h2>오늘 뜨는 디자인과 벙개</h2>
+          </div>
+          <div class="topbar__actions">
+            <div class="user-grade" id="userGradeBadge"></div>
+            <button class="icon-badge" id="notifyButton" aria-label="알림 설정">
+              <span>!</span>
+            </button>
+          </div>
+        </header>
+
+        <section class="search-panel">
+          <label class="searchbar">
+            <span class="searchbar__icon">⌕</span>
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="조형관, 복식, 형설관, 사발떡볶이로 검색"
+              autocomplete="off"
+            />
+          </label>
+
+          <div class="interest-row">
+            <div class="interest-row__header">
+              <h3>내 관심 키워드</h3>
+              <button class="text-button" id="openTagsSheet">전체 태그</button>
+            </div>
+            <div class="chip-strip" id="interestChips"></div>
+          </div>
+        </section>
+
+        <section class="summary-strip" id="summaryStrip"></section>
+
+        <section class="meet-grid-section">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Ranked by trust</p>
+              <h3>디자인과 벙개 리스트</h3>
+            </div>
+            <button class="primary-button primary-button--small" id="openCreateModal">모임 주선</button>
+          </div>
+          <div class="meet-grid" id="meetGrid"></div>
+        </section>
+      </main>
+    </div>
+
+    <div class="scrim hidden" id="detailScrim"></div>
+    <section class="bottom-sheet hidden" id="detailSheet" aria-hidden="true">
+      <button class="sheet-close" id="closeDetailSheet" aria-label="닫기">×</button>
+      <div id="detailContent"></div>
+    </section>
+
+    <section class="bottom-sheet hidden" id="profileSheet" aria-hidden="true">
+      <button class="sheet-close" id="closeProfileSheet" aria-label="닫기">×</button>
+      <div id="profileContent"></div>
+    </section>
+
+    <section class="bottom-sheet hidden" id="createSheet" aria-hidden="true">
+      <button class="sheet-close" id="closeCreateSheet" aria-label="닫기">×</button>
+      <div class="sheet-head">
+        <p class="eyebrow">Host a lightning meetup</p>
+        <h3>모임 주선</h3>
+      </div>
+      <form class="create-form" id="createForm">
+        <label>
+          <span>모임 이름</span>
+          <input name="title" type="text" placeholder="예: 조형관 야작하다 복식 갈 사람" required />
+        </label>
+        <label>
+          <span>장소</span>
+          <input name="location" type="text" placeholder="예: 조형관 4층 / 북악관 11층 / 형설관 1층 앞" required />
+        </label>
+        <label>
+          <span>시간</span>
+          <input name="time" type="text" placeholder="예: 오늘 21:00" required />
+        </label>
+        <label>
+          <span>최대 인원</span>
+          <input name="capacity" type="number" min="2" max="50" value="8" required />
+        </label>
+        <label>
+          <span>키워드</span>
+          <div class="keyword-picker">
+            <div class="selected-keywords" id="selectedKeywordTags"></div>
+            <input
+              id="keywordSearchInput"
+              type="text"
+              placeholder="#복식 #야작 #수업 끝나고 처럼 검색해서 추가"
+              autocomplete="off"
+            />
+            <div class="keyword-suggestions hidden" id="keywordSuggestions"></div>
+            <input id="createKeywordsInput" name="keywords" type="hidden" required />
+          </div>
+        </label>
+        <label>
+          <span>추가 설명</span>
+          <textarea
+            name="description"
+            rows="4"
+            placeholder="가볍게 놀 건지, 작업도 같이 할 건지, 챙겨오면 좋은 것만 편하게 적어주세요."
+            required
+          ></textarea>
+        </label>
+        <button class="primary-button" type="submit">모임 바로 개설</button>
+      </form>
+    </section>
+
+    <section class="bottom-sheet hidden" id="tagsSheet" aria-hidden="true">
+      <button class="sheet-close" id="closeTagsSheet" aria-label="닫기">×</button>
+      <div class="sheet-head">
+        <p class="eyebrow">All available tags</p>
+        <h3>현재 태그 전체 보기</h3>
+      </div>
+      <p class="detail-copy">전체 모임에 쓰이고 있는 태그예요. 태그를 누르면 그 태그로 모임을 보고, 버튼을 누르면 내 관심사에 추가할 수 있어요.</p>
+      <div class="tag-catalog" id="tagCatalog"></div>
+    </section>
+
+    <script src="./app.js?v=10"></script>
+  </body>
+</html>
